@@ -17,12 +17,12 @@ const ACTION_CARDS = [
 ];
 
 const SAMPLE_COURSES = [
-  { code: 'CSE-3101', title: 'Web (Back End) Development Project [B]', teacher: '1. MD. Nayim Hossain', routine: 'Thu 8:55 AM - 9:50 AM | 1301 High Computing Lab', color: '#2563eb' },
-  { code: 'CSE-3103', title: 'Formal Languages and Compilers [B]', teacher: '1. Prof. Rahman', routine: 'Wed 11:30 AM - 12:50 PM | 3102 Classroom', color: '#db2777' },
-  { code: 'CSE-3104', title: 'Formal Languages and Compilers Sessional [B]', teacher: '1. Prof. Rahman', routine: 'Sun 2:30 PM - 3:50 PM | 1305 Computer Lab', color: '#f59e0b' },
-  { code: 'CSE-3105', title: 'Microprocessor & Assembly Language [B]', teacher: '1. Farhana Rahman', routine: 'Sun 11:30 AM - 12:50 PM | 3104 Classroom', color: '#7c3aed' },
-  { code: 'CSE-3107', title: 'Operating Systems [B]', teacher: '1. Md. Mehedi Hasan', routine: 'Tue 10:00 AM - 11:20 AM | 3101 Classroom', color: '#0d9488' },
-  { code: 'CSE-3109', title: 'Software Engineering [B]', teacher: '1. Sulaiman Mia', routine: 'Sun 8:30 AM - 9:50 AM | 3103 Classroom', color: '#ea580c' },
+  { code: 'CSE-3101', title: 'Web (Back End) Development Project [B]', teacher: '1. MD. Nayim Hossain', routine: 'Thu 8:55 AM - 9:50 AM | 1301 High Computing Lab', color: '#2563eb', attendance: '94% (16/17 classes)', material: 'Lecture 1-8 Slides & REST API Guide.pdf', notice: 'Project defense next Thursday at 9:00 AM.' },
+  { code: 'CSE-3103', title: 'Formal Languages and Compilers [B]', teacher: '1. Prof. Rahman', routine: 'Wed 11:30 AM - 12:50 PM | 3102 Classroom', color: '#db2777', attendance: '90% (18/20 classes)', material: 'CFG & NFA Notes.pdf', notice: 'Quiz 2 on Wednesday.' },
+  { code: 'CSE-3104', title: 'Formal Languages and Compilers Sessional [B]', teacher: '1. Prof. Rahman', routine: 'Sun 2:30 PM - 3:50 PM | 1305 Computer Lab', color: '#f59e0b', attendance: '95% (19/20 classes)', material: 'Flex & Bison Lab Manual.pdf', notice: 'Submit Lab Report 4.' },
+  { code: 'CSE-3105', title: 'Microprocessor & Assembly Language [B]', teacher: '1. Farhana Rahman', routine: 'Sun 11:30 AM - 12:50 PM | 3104 Classroom', color: '#7c3aed', attendance: '88% (15/17 classes)', material: '8086 Instruction Set.pdf', notice: 'Midterm syllabus updated.' },
+  { code: 'CSE-3107', title: 'Operating Systems [B]', teacher: '1. Md. Mehedi Hasan', routine: 'Tue 10:00 AM - 11:20 AM | 3101 Classroom', color: '#0d9488', attendance: '92% (12/13 classes)', material: 'CPU Scheduling & Deadlocks.pdf', notice: 'Assignment 2 posted.' },
+  { code: 'CSE-3109', title: 'Software Engineering [B]', teacher: '1. Sulaiman Mia', routine: 'Sun 8:30 AM - 9:50 AM | 3103 Classroom', color: '#ea580c', attendance: '96% (24/25 classes)', material: 'SDLC & Agile Diagrams.pdf', notice: 'SRS document due next week.' },
 ];
 
 export default function App() {
@@ -51,6 +51,7 @@ export default function App() {
 function LoginPage({ onLogin }) {
   const [id, setId] = useState('ST001');
   const [pass, setPass] = useState('1234');
+  const [showPass, setShowPass] = useState(false);
   const [role, setRole] = useState('student');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -105,7 +106,18 @@ function LoginPage({ onLogin }) {
 
           <div className="form-group">
             <label>Password</label>
-            <input type="password" value={pass} onChange={(e) => setPass(e.target.value)} placeholder="••••" required />
+            <div className="pass-wrap">
+              <input
+                type={showPass ? 'text' : 'password'}
+                value={pass}
+                onChange={(e) => setPass(e.target.value)}
+                placeholder="••••"
+                required
+              />
+              <button type="button" className="pass-toggle" onClick={() => setShowPass((v) => !v)} aria-label="Toggle password">
+                {showPass ? '🙈' : '👁'}
+              </button>
+            </div>
           </div>
 
           <div className="form-group">
@@ -122,7 +134,7 @@ function LoginPage({ onLogin }) {
           </button>
         </form>
 
-        <div className="iems-forgot">Forgot Password?</div>
+        <div className="iems-forgot" onClick={() => alert('Use Demo Login below (Password: 1234)')}>Forgot Password?</div>
 
         <div className="demo-row">
           <button type="button" className="btn-demo" onClick={() => submitLogin('ST001', '1234', 'student')}>Student</button>
@@ -142,6 +154,11 @@ function Dashboard({ user, onLogout }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeNav, setActiveNav] = useState('Dashboard');
   const [dashData, setDashData] = useState(null);
+  const [modal, setModal] = useState(null);
+  const [payAmount, setPayAmount] = useState('5000');
+  const [payMsg, setPayMsg] = useState('');
+  const [passMsg, setPassMsg] = useState('');
+  const [evalDone, setEvalDone] = useState(false);
 
   useEffect(() => {
     fetch(`${API_BASE}/dashboard/${user.role}`)
@@ -162,15 +179,107 @@ function Dashboard({ user, onLogout }) {
     'My Library',
   ];
 
+  const renderSection = () => {
+    if (activeNav === 'Profile') {
+      return (
+        <div className="panel-card">
+          <h3>Student / User Profile</h3>
+          <p style={{ marginTop: 8 }}><strong>Name:</strong> {user.name}</p>
+          <p><strong>ID:</strong> {user.id}</p>
+          <p><strong>Role:</strong> {user.role}</p>
+          <p><strong>Email:</strong> {user.email}</p>
+          <p><strong>Phone:</strong> {user.phone}</p>
+        </div>
+      );
+    }
+    if (activeNav === 'Change Password') {
+      return (
+        <div className="panel-card">
+          <h3>Change Password</h3>
+          <form onSubmit={(e) => { e.preventDefault(); setPassMsg('Password updated successfully!'); }}>
+            <div className="form-group" style={{ marginTop: 10 }}>
+              <label>Current Password</label>
+              <input type="password" required />
+            </div>
+            <div className="form-group">
+              <label>New Password</label>
+              <input type="password" required />
+            </div>
+            <button className="iems-login-btn" type="submit" style={{ maxWidth: 220 }}>Update Password</button>
+          </form>
+          {passMsg && <p style={{ color: '#16a34a', marginTop: 10, fontWeight: 600 }}>{passMsg}</p>}
+        </div>
+      );
+    }
+    if (activeNav === 'bKash Online Payment' || activeNav === 'Online Payment' || activeNav === 'Check Due & Payments' || activeNav === 'Due & Payments') {
+      return (
+        <div className="panel-card">
+          <h3>{activeNav}</h3>
+          <p style={{ margin: '8px 0', color: '#475569' }}>Current Due: <strong>BDT 12,500</strong> | Last Paid: BDT 15,000</p>
+          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 10 }}>
+            <input value={payAmount} onChange={(e) => setPayAmount(e.target.value)} style={{ padding: '8px 12px', borderRadius: 8, border: '1px solid #cbd5e1' }} />
+            <button className="iems-login-btn" style={{ width: 'auto', padding: '8px 18px' }} onClick={() => setPayMsg(`bKash Payment of BDT ${payAmount} successful!`)}>
+              Pay with bKash
+            </button>
+          </div>
+          {payMsg && <p style={{ color: '#db2777', marginTop: 10, fontWeight: 600 }}>{payMsg}</p>}
+        </div>
+      );
+    }
+    if (activeNav === 'Admit Card' || activeNav === 'Admit Card Download' || activeNav === 'Supplementary Admit Card') {
+      return (
+        <div className="panel-card">
+          <h3>{activeNav}</h3>
+          <p style={{ margin: '8px 0' }}>Exam: <strong>Summer 2026 Final Examination</strong> — Eligible</p>
+          <button className="iems-login-btn" style={{ width: 'auto', padding: '8px 18px' }} onClick={() => window.print()}>
+            Print / Download Admit Card
+          </button>
+        </div>
+      );
+    }
+    if (activeNav === 'Semester Result' || activeNav === 'Regular Exam Result' || activeNav === 'Supplementary Result' || activeNav === 'Course Complete Report') {
+      return (
+        <div className="panel-card">
+          <h3>{activeNav}</h3>
+          <p style={{ margin: '8px 0' }}>CGPA: <strong>{dashData?.cgpa || '3.75'}</strong> | Attendance: <strong>{dashData?.attendance || '90%'}</strong></p>
+          {SAMPLE_COURSES.slice(0, 4).map((c) => (
+            <div key={c.code} style={{ padding: '8px 0', borderBottom: '1px solid #e2e8f0', display: 'flex', justifyContent: 'space-between' }}>
+              <span>{c.code} — {c.title}</span>
+              <strong style={{ color: '#16a34a' }}>A (3.75)</strong>
+            </div>
+          ))}
+        </div>
+      );
+    }
+    if (activeNav === 'Faculty Evaluation') {
+      return (
+        <div className="panel-card">
+          <h3>Faculty Evaluation</h3>
+          <p style={{ margin: '8px 0' }}>Rate your current semester instructors:</p>
+          <button className="iems-login-btn" style={{ width: 'auto', padding: '8px 18px' }} onClick={() => setEvalDone(true)}>
+            {evalDone ? 'Evaluation Submitted ✓' : 'Submit All Evaluations'}
+          </button>
+        </div>
+      );
+    }
+    if (activeNav !== 'Dashboard' && activeNav !== 'Registered Courses') {
+      return (
+        <div className="panel-card">
+          <h3>{activeNav}</h3>
+          <p style={{ marginTop: 8, color: '#475569' }}>All records for <strong>{activeNav}</strong> are up to date for Summer 2026.</p>
+        </div>
+      );
+    }
+    return null;
+  };
+
   return (
     <div className="dash-shell">
       <header className="dash-topbar">
         <div className="dash-brand-left">
           <div className="iems-logo-badge" style={{ width: 34, height: 34, fontSize: '0.68rem' }}>SMUCT</div>
           <strong style={{ color: '#1e3a8a', fontSize: '1.1rem' }}>SMUCT</strong>
-          <button className="hamburger" onClick={() => setMenuOpen((v) => !v)} aria-label="Toggle menu">
-            ☰
-          </button>
+          <button className="hamburger" onClick={() => setMenuOpen((v) => !v)} aria-label="Toggle menu">☰</button>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           <span style={{ fontSize: '0.88rem', fontWeight: 600 }}>{user.name}</span>
@@ -195,7 +304,12 @@ function Dashboard({ user, onLogout }) {
         </aside>
 
         <main className="dash-main">
-          <div style={{ fontSize: '0.95rem', fontWeight: 700, marginBottom: 12 }}>{activeNav}</div>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
+            <strong style={{ fontSize: '0.95rem' }}>{activeNav}</strong>
+            {activeNav !== 'Dashboard' && (
+              <button className="pill-btn" onClick={() => setActiveNav('Dashboard')}>← Back to Dashboard</button>
+            )}
+          </div>
 
           <div className="welcome-banner">
             <div className="welcome-user">
@@ -214,24 +328,28 @@ function Dashboard({ user, onLogout }) {
             )}
           </div>
 
-          <div className="actions-grid">
-            {ACTION_CARDS.map((card) => (
-              <div className="action-card" key={card.title} style={{ '--card-color': card.color }}>
-                <div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <h3>{card.title}</h3>
-                    {card.popular && (
-                      <span style={{ background: '#db2777', color: '#fff', fontSize: '0.68rem', padding: '2px 7px', borderRadius: 999 }}>
-                        Popular
-                      </span>
-                    )}
+          {renderSection()}
+
+          {activeNav === 'Dashboard' && (
+            <div className="actions-grid">
+              {ACTION_CARDS.map((card) => (
+                <div className="action-card" key={card.title} style={{ '--card-color': card.color }}>
+                  <div>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                      <h3>{card.title}</h3>
+                      {card.popular && (
+                        <span style={{ background: '#db2777', color: '#fff', fontSize: '0.68rem', padding: '2px 7px', borderRadius: 999 }}>
+                          Popular
+                        </span>
+                      )}
+                    </div>
+                    <p>{card.desc}</p>
                   </div>
-                  <p>{card.desc}</p>
+                  <button className="pill-btn" onClick={() => setActiveNav(card.title)}>{card.btn}</button>
                 </div>
-                <button className="pill-btn" onClick={() => setActiveNav(card.title)}>{card.btn}</button>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          )}
 
           <div className="section-header">
             <strong style={{ fontSize: '0.95rem' }}>Registered Courses of</strong>
@@ -255,15 +373,25 @@ function Dashboard({ user, onLogout }) {
                   <div><strong>Routine:</strong> {c.routine}</div>
                 </div>
                 <div className="course-actions">
-                  <button type="button">Attendance</button>
-                  <button type="button">Materials</button>
-                  <button type="button">Notices</button>
+                  <button type="button" onClick={() => setModal({ title: `${c.code} Attendance`, body: c.attendance })}>Attendance</button>
+                  <button type="button" onClick={() => setModal({ title: `${c.code} Materials`, body: c.material })}>Materials</button>
+                  <button type="button" onClick={() => setModal({ title: `${c.code} Notices`, body: c.notice })}>Notices</button>
                 </div>
               </div>
             ))}
           </div>
         </main>
       </div>
+
+      {modal && (
+        <div className="modal-backdrop" onClick={() => setModal(null)}>
+          <div className="modal-box" onClick={(e) => e.stopPropagation()}>
+            <h3 style={{ marginBottom: 8 }}>{modal.title}</h3>
+            <p style={{ color: '#475569', marginBottom: 16 }}>{modal.body}</p>
+            <button className="iems-login-btn" onClick={() => setModal(null)}>Close</button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
