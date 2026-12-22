@@ -437,3 +437,38 @@ th {
     flex-direction: column;
   }
 }
+
+/* Smooth Animations */
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.auth-card,
+.card {
+  animation: fadeSlideUp 0.35s ease-out both;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
+}
+
+.btn:active {
+  transform: scale(0.97);
+}
+
+.list-item {
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.list-item:hover {
+  transform: translateX(4px);
+}
