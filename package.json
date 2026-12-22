@@ -1,0 +1,10 @@
+{
+  "name": "smuct-iems",
+  "version": "1.0.0",
+  "description": "SMUCT Integrated Educational Management System (Full-Stack React + Express)",
+  "scripts": {
+    "build": "cd frontend && npm install && npm run build",
+    "start": "node backend/server.js",
+    "dev": "cd frontend && npm run dev"
+  }
+}

@@ -10,6 +10,11 @@ const DB_PATH = path.join(__dirname, 'db.json');
 app.use(cors());
 app.use(express.json());
 
+const FRONTEND_DIST = path.join(__dirname, '..', 'frontend', 'dist');
+if (fs.existsSync(FRONTEND_DIST)) {
+  app.use(express.static(FRONTEND_DIST));
+}
+
 const defaultDb = {
   users: [
     { id: 'ST001', name: 'MD. Nayim Hossain', phone: '01700000001', email: 'nayim@smuct.ac.bd', pass: '1234', role: 'student' },
@@ -152,5 +157,5 @@ app.put('/api/students/:id', (req, res) => {
 });
 
 app.listen(PORT, () => {
-  console.log(`SMUCT IEMS Backend running on http://localhost:${PORT}`);
+  console.log(`SMUCT IEMS Full-Stack App running on http://localhost:${PORT}`);
 });
