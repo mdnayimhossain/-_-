@@ -1,130 +1,40 @@
-Integrated Education Management System (IEMS)
+# SMUCT IEMS — Integrated Educational Management System
 
-A role-based web application for managing academic and administrative activities in an educational institution.
-Developed using HTML, CSS, and JavaScript as a Software Development Project.
+A full-stack, mobile-responsive university portal for **Shanto-Mariam University of Creative Technology (SMUCT)**, inspired by Pipilika, built with **React (Vite)** and **Node.js (Express)**.
 
- Features
- Authentication
+## Features
+- **Responsive Design:** Automatically adapts to mobile phones, tablets, and desktop screens with a collapsible mobile navigation drawer.
+- **Role-Based Authentication:** Login and Sign Up for **Student**, **Teacher**, and **Staff** roles, plus 1-click Demo Login.
+- **Student Portal:** View attendance, CGPA, enrolled courses, marks, class routine, exam schedule, and university notices.
+- **Teacher Portal:** View assigned classes, manage student marks/grades, and publish notices.
+- **Staff / Admin Portal:** Monitor total users, role breakdown, recent activities, and publish university-wide notices.
 
-Login (ID No + Password)
+## Tech Stack
+- **Frontend:** React 19, Vite, Responsive CSS Grid/Flexbox
+- **Backend:** Node.js, Express, CORS, JSON file persistence (`backend/db.json`)
 
-Signup (Name, ID No, Phone, Email, Password)
+## Getting Started
 
-Forgot Password (Demo)
+### 1. Start the Backend
+```bash
+cd backend
+npm install
+node server.js
+```
+The backend runs on `http://localhost:5000`.
 
- Student Dashboard
+### 2. Start the Frontend
+```bash
+cd frontend
+npm install
+npm run dev
+```
+The frontend runs on `http://localhost:5173`.
 
-View attendance
+## Demo Credentials
+- **Student:** ID `ST001` | Password `1234`
+- **Teacher:** ID `TC001` | Password `1234`
+- **Staff:** ID `SF001` | Password `1234`
 
-View marks and grades
-
-View CGPA
-
-View registered courses
-
-View class routine
-
-View exam routine
-
-View notices
-
-Teacher Dashboard
-
-Give attendance
-
-Give marks
-
-Assign grades
-
-Manage CGPA
-
-View all students
-
-View individual student information
-
-Publish notices
-
-Staff (Admin) Dashboard
-
-Add users
-
-Modify users
-
-Remove users
-
-View all users
-
-View user information
-
-Add notices
-
-Delete notices
-
-🛠️ Tech Stack
-
-HTML5
-
-CSS3
-
-Vanilla JavaScript
-
-LocalStorage (for data simulation)
-
-No backend or database required.
-
- Project Structure
-iems/
-│
-├── index.html              # Login / Signup / Forgot Password
-├── dashboard.html          # Role-based dashboards
-│
-├── css/
-│   └── style.css           # Styling
-│
-├── js/
-│   ├── auth.js             # Authentication logic
-│   ├── data.js             # Mock data
-│   └── dashboard.js        # Dashboard logic
-│
-└── README.md
-
- How to Run
-
-Clone or download the repository
-
-Open the project folder
-
-Open index.html in any modern browser
-
-Signup → Login → Use dashboard
-
- Limitations
-
-Frontend only (no backend)
-
-Password recovery is demo-based
-
-Data stored in browser LocalStorage
-
- Future Enhancements
-
-Backend integration (Node.js / Django / PHP)
-
-Database (MySQL / PostgreSQL)
-
-Role-based authentication with JWT
-
-Full CRUD for attendance, marks, grades
-
-Responsive mobile design
-
-Academic Purpose
-
-This project is created for educational use only as part of a Software Development Project Course, demonstrating frontend architecture, role-based UI, and system design concepts.
-
-Author
-
-Name: MD. Nayim Hossain
-Course: Software Development Project
-Institution: Shanto Mariam University Of Creative Technology
-Year: 2026
+---
+**Developer:** MD. Nayim Hossain
